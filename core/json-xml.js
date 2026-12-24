@@ -196,7 +196,10 @@
     var trimmed = joined.trim();
 
     if (!hasAttrs && childCount === 0) {
-      return trimmed === "" ? null : trimmed;
+      if (trimmed === "") { return null; }
+      /* keep meaningful spaces at the start or end of a one-line value ("  boşluk  "),
+         but drop the indentation of hand-formatted, multi-line values */
+      return /[\r\n]/.test(joined) ? trimmed : joined;
     }
     if (trimmed !== "") { obj["#text"] = trimmed; }
     order.forEach(function (k) {
@@ -239,6 +242,10 @@
     var tag = safeName(name, warnings);
 
     if (Array.isArray(value)) {
+      if (!value.length) {
+        warnings.push('Empty list "' + name + '" has no XML form and was left out');
+        return "";
+      }
       return value.map(function (item) {
         return elementXml(name, item, depth, pad, warnings);
       }).join(nl);

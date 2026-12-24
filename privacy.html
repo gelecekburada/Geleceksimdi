@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAForge AI - Gizlilik ve KVKK Aydınlatma Metni</title>
+  <meta name="description" content="BAForge AI gizlilik ve KVKK aydınlatma metni: hangi verilerin neden işlendiği, nerede saklandığı ve haklarınız." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/core/tool-ui.css" />
+  <style>
+    .legal { max-width: 860px; margin: 0 auto; }
+    .legal h2 { font-size: 19px; margin: 26px 0 8px; color: var(--heading); }
+    .legal p, .legal li { font-size: 15px; line-height: 1.7; color: var(--text); }
+    .legal ul { padding-left: 22px; }
+    .legal table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 4px; display: block; overflow-x: auto; }
+    @media (min-width: 720px) { .legal table { display: table; } }
+    .legal { overflow-wrap: anywhere; }
+    .legal th, .legal td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .legal th { background: #f8fafc; }
+    .legal .updated { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1 data-t="title">Gizlilik ve KVKK Aydınlatma Metni</h1>
+    <p data-t="subtitle">Hangi verileri neden işlediğimizi, nerede tuttuğumuzu ve haklarınızı sade bir dille anlatıyoruz.</p>
+  </section>
+  <section class="card legal" id="body"></section>
+</main>
+<script src="/core/tool-ui.js"></script>
+<script>
+(function () {
+  "use strict";
+  var TR = [
+    '<p class="updated">Son güncelleme: 24 Aralık 2026</p>',
+    '<p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında <b>BAForge AI</b> (geleceksimdi.vercel.app) sitesinin kişisel verileri nasıl işlediğini açıklar. Veri sorumlusu, BAForge AI sitesinin işletmecisidir. Bize sitedeki <b>Geri bildirim</b> düğmesinden veya <a href="/about.html">Hakkında ve iletişim</a> sayfasındaki adresten ulaşabilirsiniz.</p>',
+    '<h2>1. Hangi verileri işliyoruz?</h2>',
+    '<table><tr><th>Veri</th><th>Ne zaman</th><th>Neden</th><th>Nerede ve ne kadar süre</th></tr>' +
+    '<tr><td>E-posta adresi ve şifre</td><td>Hesap açtığınızda</td><td>Hesabınızı oluşturmak, giriş yapmanızı sağlamak</td><td>Supabase (Frankfurt, AB). Şifre yalnızca şifrelenmiş (hash) olarak saklanır. Hesabınızı silene kadar.</td></tr>' +
+    '<tr><td>Kullanım kayıtları (hangi aracı, ne zaman kullandığınız)</td><td>Araçları kullandığınızda</td><td>Günlük yapay zekâ hakkını uygulamak, kötüye kullanımı önlemek, siteyi geliştirmek</td><td>Supabase (Frankfurt, AB)</td></tr>' +
+    '<tr><td>Giriş yapmayan ziyaretçi için IP adresinden üretilen tek yönlü anahtar</td><td>Yapay zekâ özelliği kullanıldığında, kayıt ve giriş denemelerinde</td><td>Ziyaretçi limitini ve deneme sınırlarını uygulamak</td><td>Supabase. IP adresinin kendisi saklanmaz; anahtardan IP geri elde edilemez.</td></tr>' +
+    '<tr><td>Geri bildirim mesajları</td><td>Geri bildirim gönderdiğinizde</td><td>Hataları düzeltmek, önerileri değerlendirmek</td><td>Supabase (Frankfurt, AB)</td></tr>' +
+    '<tr><td>Yapay zekâ özelliklerine yazdığınız metinler ve eklediğiniz dosyalar</td><td>Yapay zekâ kullanan bir ekranda “Oluştur / Analiz et” dediğinizde</td><td>İstediğiniz çıktıyı (analiz, user story, test senaryosu vb.) üretmek</td><td>OpenAI (ABD) tarafından işlenir. BAForge AI bu metinleri sunucusunda saklamaz; OpenAI’ye saklamama talimatı verilir. OpenAI, kötüye kullanım denetimi için en fazla 30 gün tutabilir ve API verilerini model eğitiminde kullanmaz.</td></tr>' +
+    '<tr><td>Yapay zekâ kullanmayan araçlara girdiğiniz veriler (JSON, SQL, diyagram, Word → Jasper vb.)</td><td>—</td><td>—</td><td>Yalnızca tarayıcınızda işlenir, hiçbir sunucuya gönderilmez.</td></tr>' +
+    '<tr><td>Son işlemleriniz ve taslaklarınız</td><td>Araçları kullandıkça</td><td>“Son işlemler” listesini ve ekranlar arası aktarımı sağlamak</td><td>Yalnızca kendi tarayıcınızın deposunda (localStorage / sessionStorage). Tarayıcı verilerini silerek kaldırabilirsiniz.</td></tr>' +
+    '</table>',
+    '<h2>2. Hukuki sebep</h2><p>Hesap ve kullanım verileri, hizmetin sunulması için sözleşmenin kurulması ve ifası (KVKK m.5/2-c) ile hizmetin güvenliği için meşru menfaat (m.5/2-f) kapsamında işlenir. Yapay zekâ özelliklerine yazdığınız metinlerin OpenAI’ye (ABD) aktarılması yurt dışına aktarım olduğundan, hesap açarken verdiğiniz <b>açık rızaya</b> (m.9) dayanır. Giriş yapmadan yapay zekâ özelliği kullanırsanız, bu aktarım ilgili düğmeye basmanızla sizin talebinize bağlı olarak yapılır.</p>',
+    '<h2>3. Kimlere aktarılır?</h2><ul><li><b>Supabase</b> (veritabanı ve giriş, Frankfurt)</li><li><b>Vercel</b> (sitenin barındırılması)</li><li><b>OpenAI</b> (yalnızca yapay zekâ özelliklerinde yazdığınız metinler, ABD)</li></ul><p>Verileriniz bunların dışında kimseyle paylaşılmaz ve satılmaz.</p>',
+    '<h2>4. Çerezler ve reklam</h2><p>Site şu an çerez kullanmıyor; tercihleriniz (dil gibi) tarayıcı deposunda tutulur. İleride reklam (Google AdSense) eklenirse, reklam çerezleri için önce izniniz istenecek ve bu metin güncellenecektir.</p>',
+    '<h2>5. Haklarınız (KVKK m.11)</h2><p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini veya silinmesini isteme, aktarıldığı kişileri öğrenme, itiraz etme ve zararın giderilmesini isteme haklarına sahipsiniz. Hesabınızın ve kayıtlarınızın silinmesi dahil her talebinizi <b>Geri bildirim</b> düğmesinden veya iletişim adresinden iletebilirsiniz; en geç 30 gün içinde yanıtlanır.</p>',
+    '<h2>6. Öneri</h2><p>Lütfen yapay zekâ özelliklerine başkalarına ait kişisel verileri (müşteri adları, T.C. kimlik numarası, sağlık bilgisi vb.) yazmayın; örnek veya anonim veri kullanın.</p>'
+  ].join("");
+  var EN = [
+    '<p class="updated">Last updated: 24 December 2026</p>',
+    '<p>This notice explains how <b>BAForge AI</b> (geleceksimdi.vercel.app) processes personal data under Turkish data protection law (KVKK). The data controller is the operator of the BAForge AI site. You can reach us with the <b>Feedback</b> button or the address on the <a href="/about.html">About & contact</a> page.</p>',
+    '<h2>1. What we process</h2>',
+    '<table><tr><th>Data</th><th>When</th><th>Why</th><th>Where and how long</th></tr>' +
+    '<tr><td>E-mail address and password</td><td>When you create an account</td><td>To create your account and sign you in</td><td>Supabase (Frankfurt, EU). The password is stored only as a hash. Until you delete the account.</td></tr>' +
+    '<tr><td>Usage records (which tool, when)</td><td>When you use the tools</td><td>To apply the daily AI allowance, prevent abuse and improve the site</td><td>Supabase (Frankfurt, EU)</td></tr>' +
+    '<tr><td>A one-way key made from a visitor’s IP address</td><td>When a visitor uses an AI feature, signs up or signs in</td><td>To apply the visitor allowance and attempt limits</td><td>Supabase. The IP address itself is not stored and cannot be recovered from the key.</td></tr>' +
+    '<tr><td>Feedback messages</td><td>When you send feedback</td><td>To fix bugs and consider ideas</td><td>Supabase (Frankfurt, EU)</td></tr>' +
+    '<tr><td>Text and files you send to AI features</td><td>When you press Generate / Analyse on an AI screen</td><td>To produce the output you asked for</td><td>Processed by OpenAI (USA). BAForge AI does not store it; OpenAI is told not to store it. OpenAI may keep it up to 30 days for abuse monitoring and does not train on API data.</td></tr>' +
+    '<tr><td>Data in the non-AI tools (JSON, SQL, diagrams, Word → Jasper …)</td><td>—</td><td>—</td><td>Processed only in your browser, never sent to a server.</td></tr>' +
+    '<tr><td>Recent operations and drafts</td><td>As you use the tools</td><td>For the “recent operations” list and passing work between screens</td><td>Only in your own browser storage (localStorage / sessionStorage). Clear your browser data to remove it.</td></tr>' +
+    '</table>',
+    '<h2>2. Legal basis</h2><p>Account and usage data are processed to provide the service (contract) and to keep it secure (legitimate interest). Sending the text you write in AI features to OpenAI (USA) is a transfer abroad and relies on the explicit consent you give when creating an account; without an account it happens at your request when you press the button.</p>',
+    '<h2>3. Who receives data</h2><ul><li><b>Supabase</b> (database and sign-in, Frankfurt)</li><li><b>Vercel</b> (site hosting)</li><li><b>OpenAI</b> (only the text you send to AI features, USA)</li></ul><p>Your data is not shared with anyone else and is never sold.</p>',
+    '<h2>4. Cookies and ads</h2><p>The site uses no cookies today; preferences such as language are kept in browser storage. If ads (Google AdSense) are added later, you will be asked for consent first and this notice will be updated.</p>',
+    '<h2>5. Your rights</h2><p>You can ask whether your data is processed, get information about it, have it corrected or deleted, learn who receives it, object, and claim compensation. Send any request, including deleting your account and records, with the <b>Feedback</b> button or the contact address; we answer within 30 days.</p>',
+    '<h2>6. A tip</h2><p>Please do not type other people’s personal data (customer names, ID numbers, health information …) into AI features; use sample or anonymous data.</p>'
+  ].join("");
+  var T = BATool.applyI18n({ en: { title: "Privacy Notice", subtitle: "What we process, why, where it is kept and your rights, in plain words." }, tr: { title: "Gizlilik ve KVKK Aydınlatma Metni", subtitle: "Hangi verileri neden işlediğimizi, nerede tuttuğumuzu ve haklarınızı sade bir dille anlatıyoruz." } });
+  document.getElementById("body").innerHTML = BATool.lang() === "tr" ? TR : EN;
+  window.addEventListener("baforge:language-changed", function () { location.reload(); });
+})();
+</script>
+<script src="/nav.js"></script>
+<script src="/core/page-shell.js"></script>
+</body>
+</html>

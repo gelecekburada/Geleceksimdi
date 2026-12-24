@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - JSON ↔ XML Converter</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="JSON ile XML arasında anında dönüştürün." />
 
   <style>
     * { box-sizing: border-box; }
@@ -316,6 +318,7 @@
 
 </main>
 
+<script src="/core/tool-ui.js"></script>
 <script src="/core/json-xml.js"></script>
 <script src="/core/history.js"></script>
 
@@ -451,14 +454,14 @@
   function showStatus(kind, msg) {
     var el = $("status");
     el.className = "status" + (kind ? " " + kind : "");
-    el.textContent = msg || "";
+    el.textContent = window.BATool ? BATool.localMsg(msg || "") : (msg || "");
     if (kind === "error") { el.setAttribute("role", "alert"); } else { el.setAttribute("role", "status"); }
   }
 
   function showWarnings(list) {
     $("warnings").innerHTML = (list || []).map(function (w) {
       var li = document.createElement("li");
-      li.textContent = w;
+      li.textContent = window.BATool ? BATool.localMsg(w) : w;
       return li.outerHTML;
     }).join("");
   }

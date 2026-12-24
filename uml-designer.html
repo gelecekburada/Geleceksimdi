@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - UML Designer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="Metinden UML diyagramları çizin." />
   <link rel="stylesheet" href="/core/tool-ui.css" />
 <link rel="stylesheet" href="/core/ba-unify.css">
 </head>
@@ -18,6 +20,7 @@
 
 BADiagramPage.init({
   page: 'uml-designer', kind: 'uml', dir: true, defaultDir: 'TD',
+  sampleTr: 'interface Odeme\n  +ode(tutar: number): boolean\nclass KartOdemesi\n  -kartNo: string\n  +ode(tutar: number): boolean\nclass NakitOdeme\n  +ode(tutar: number): boolean\nclass Siparis\n  -id: number\n  -toplam: number\n  +urunEkle(urun: Urun): void\nclass Urun\n  -stokKodu: string\n  -fiyat: number\nOdeme <|.. KartOdemesi\nOdeme <|.. NakitOdeme\nSiparis \"1\" *-- \"*\" Urun : içerir\nSiparis --> Odeme : ödenir',
   sample: 'interface Payment\n  +pay(amount: number): boolean\nclass CardPayment\n  -cardNo: string\n  +pay(amount: number): boolean\nclass CashPayment\n  +pay(amount: number): boolean\nclass Order\n  -id: number\n  -total: number\n  +addItem(item: Item): void\nclass Item\n  -sku: string\n  -price: number\nPayment <|.. CardPayment\nPayment <|.. CashPayment\nOrder "1" *-- "*" Item : contains\nOrder --> Payment : paid by',
   dict: {
     en: {

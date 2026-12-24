@@ -868,6 +868,7 @@ document-level scores and from each other.
 
                 model: require("./_lib/respond").aiModel(),
             max_output_tokens: require("./_lib/respond").aiMaxTokens(24000),
+            store: false,
 
                 input,
 

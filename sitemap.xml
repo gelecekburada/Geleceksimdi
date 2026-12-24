@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://geleceksimdi.vercel.app/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/about.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/acceptance-criteria.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/api-designer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/bpmn-designer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/document.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/docx-jasper.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/er-diagram.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/flowchart.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/json-schema.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/json-xml.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/mock-data.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/privacy.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/process-flow.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/regex-builder.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/requirement-analyzer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/requirement.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/sql-beautifier.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/terms.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/test-data.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/traceability.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/uat.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/ui-designer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/uml-designer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://geleceksimdi.vercel.app/user-story.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+</urlset>

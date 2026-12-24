@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - Mock Data Generator</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="Gerçekçi örnek kayıtlar üretin." />
   <link rel="stylesheet" href="/core/tool-ui.css" />
 <link rel="stylesheet" href="/core/ba-unify.css">
 </head>
@@ -120,6 +122,7 @@
 
   var tbody = $("fields").querySelector("tbody");
   var lastOk = null, boot = true;
+  $("locale").value = BATool.lang() === "tr" ? "tr" : "en";
 
   function paramOf(f) {
     if (f.type === "int" || f.type === "float" || f.type === "date" || f.type === "datetime") { return (f.min !== undefined ? f.min : "") + "," + (f.max !== undefined ? f.max : ""); }
@@ -178,6 +181,8 @@
     var out = BAMock.format(rows, $("format").value, { table: $("table").value.trim() || "my_table" });
     $("output").value = out;
     BATool.status("ok", T.done + rows.length);
+    var swapped = BAMock.reversedRanges(fields);
+    BATool.warnings(swapped.map(function (n) { return BATool.lang() === "tr" ? "\"" + n + "\" alanında en küçük değer en büyükten büyüktü; ikisi yer değiştirilerek kullanıldı." : "\"" + n + "\": min was larger than max, so the two were swapped."; }));
     lastOk = { fields: fields, count: $("count").value, seed: $("seed").value, locale: $("locale").value, format: $("format").value, table: $("table").value, output: out };
     if (window.BAHistory && !boot) {
       var top = BAHistory.list("mock-data")[0];

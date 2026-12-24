@@ -186,8 +186,8 @@
 
   var LIBRARY = [
     { id: "email", en: "Email address", tr: "E-posta adresi", pattern: "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+", flags: "g", sample: "Write to ayse@example.com or info@sirket.com.tr today." },
-    { id: "url", en: "Web address (URL)", tr: "Web adresi (URL)", pattern: "https?:\\/\\/[^\\s/$.?#].[^\\s]*", flags: "gi", sample: "See https://baforge.ai/docs and http://example.com/a?b=1 for details." },
-    { id: "trphone", en: "Turkish mobile phone", tr: "Türkiye cep telefonu", pattern: "(?:\\+90|0)?\\s?5\\d{2}\\s?\\d{3}\\s?\\d{2}\\s?\\d{2}", flags: "g", sample: "Call 0532 123 45 67 or +90 505 987 65 43." },
+    { id: "url", en: "Web address (URL)", tr: "Web adresi (URL)", pattern: "https?:\\/\\/[^\\s/$.?#][^\\s]*?(?=[.,;:!?)\\]]*(?:\\s|$))", flags: "gi", sample: "See https://baforge.ai/docs and http://example.com/a?b=1 for details." },
+    { id: "trphone", en: "Turkish mobile phone", tr: "Türkiye cep telefonu", pattern: "(?<!\\d)(?:\\+90[\\s-]?|\\(?0)?\\(?5\\d{2}\\)?[\\s-]?\\d{3}[\\s-]?\\d{2}[\\s-]?\\d{2}(?!\\d)", flags: "g", sample: "Call 0532 123 45 67, (0533) 222-33-44 or +90 505 987 65 43. Not a phone: TCKN 15234567890." },
     { id: "date-dmy", en: "Date dd.mm.yyyy", tr: "Tarih gg.aa.yyyy", pattern: "\\b(0[1-9]|[12]\\d|3[01])\\.(0[1-9]|1[0-2])\\.(\\d{4})\\b", flags: "g", sample: "From 01.02.2026 until 31.12.2026." },
     { id: "date-iso", en: "ISO date yyyy-mm-dd", tr: "ISO tarih yyyy-aa-gg", pattern: "\\b\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])\\b", flags: "g", sample: "Created 2026-10-16, updated 2026-11-01." },
     { id: "ipv4", en: "IPv4 address", tr: "IPv4 adresi", pattern: "\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b", flags: "g", sample: "Servers: 192.168.1.10, 10.0.0.255 and 999.1.1.1." },

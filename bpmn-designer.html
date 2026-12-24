@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - BPMN Designer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="BPMN tarzı süreç diyagramları çizin." />
   <link rel="stylesheet" href="/core/tool-ui.css" />
 <link rel="stylesheet" href="/core/ba-unify.css">
 </head>
@@ -18,6 +20,7 @@
 
 BADiagramPage.init({
   page: 'bpmn-designer', kind: 'bpmn', dir: false,
+  sampleTr: 'lane Müşteri\n  start s: Sipariş verildi\n  task t1: Sipariş formunu doldur\nlane Satış\n  task t2: Müşteri bilgilerini kontrol et\n  xor g1: Bilgiler doğru mu?\n  task t3: Siparişi onayla\n  end e1: Sipariş onaylandı\n  end e2: Sipariş reddedildi\ns -> t1\nt1 -> t2\nt2 -> g1\ng1 -> t3 : evet\ng1 -> e2 : hayır\nt3 -> e1',
   sample: 'lane Customer\n  start s: Order placed\n  task t1: Fill in the order form\nlane Sales\n  task t2: Check customer data\n  xor g1: Data valid?\n  task t3: Approve order\n  end e1: Order confirmed\n  end e2: Order rejected\ns -> t1\nt1 -> t2\nt2 -> g1\ng1 -> t3 : yes\ng1 -> e2 : no\nt3 -> e1',
   dict: {
     en: {

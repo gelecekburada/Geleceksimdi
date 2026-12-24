@@ -42,6 +42,12 @@
     currentPage = "api-designer";
   } else if (path.endsWith("/docx-jasper.html")) {
     currentPage = "docx-jasper";
+  } else if (path.endsWith("/privacy.html")) {
+    currentPage = "privacy";
+  } else if (path.endsWith("/terms.html")) {
+    currentPage = "terms";
+  } else if (path.endsWith("/about.html")) {
+    currentPage = "about";
   } else if (path.endsWith("/flowchart.html")) {
     currentPage = "flowchart";
   } else if (path.endsWith("/er-diagram.html")) {

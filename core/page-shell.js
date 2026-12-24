@@ -21,7 +21,7 @@
     "traceability": ["🔗", "Traceability", "İzlenebilirlik", "See how requirements connect to tests and flows.", "Gereksinimlerin test ve akışlarla bağını görün."],
     "document": ["📄", "BA Document", "BA Dokümanı", "Compile everything into one Business Analysis document.", "Her şeyi tek bir Business Analysis dokümanında birleştirin."],
     "json-xml": ["🔄", "JSON ↔ XML", "JSON ↔ XML", "Convert between JSON and XML instantly.", "JSON ile XML arasında anında dönüştürün."],
-    "sql-beautifier": ["🧹", "SQL Beautifier", "SQL Düzenleyici", "Format messy SQL into readable code.", "Dağınık SQL'i okunur hale getirin."],
+    "sql-beautifier": ["🧹", "SQL Beautifier", "SQL Güzelleştirici", "Format messy SQL into readable code.", "Dağınık SQL'i okunur hale getirin."],
     "regex-builder": ["🔎", "Regex Builder", "Regex Oluşturucu", "Build and test regular expressions.", "Düzenli ifadeleri oluşturun ve deneyin."],
     "json-schema": ["📐", "JSON Schema", "JSON Şema", "Generate a JSON Schema from sample JSON.", "Örnek JSON'dan şema üretin."],
     "mock-data": ["🎲", "Mock Data", "Sahte Veri", "Generate realistic sample records.", "Gerçekçi örnek kayıtlar üretin."],
@@ -91,12 +91,15 @@
   };
 
   var T = {
-    en: { how: "How to use this screen", next: "Next step", more: "Try these too", open: "Open →", ad: "Advertisement" },
-    tr: { how: "Bu ekran nasıl kullanılır?", next: "Sıradaki adım", more: "Bunları da deneyin", open: "Aç →", ad: "Reklam" }
+    en: { how: "How to use this screen", next: "Next step", more: "Try these too", open: "Open →", ad: "Advertisement",
+          about: "About & contact", privacy: "Privacy Notice", terms: "Terms of Use", feedback: "Send feedback", rights: "BAForge AI" },
+    tr: { how: "Bu ekran nasıl kullanılır?", next: "Sıradaki adım", more: "Bunları da deneyin", open: "Aç →", ad: "Reklam",
+          about: "Hakkında ve iletişim", privacy: "Gizlilik ve KVKK", terms: "Kullanım Koşulları", feedback: "Geri bildirim gönder", rights: "BAForge AI" }
   };
 
-  var page = (/\/([a-z0-9-]+)\.html$/i.exec(location.pathname) || [])[1];
-  if (!page || !M[page]) { return; }
+  var page = (/\/([a-z0-9-]+)\.html$/i.exec(location.pathname) || [])[1] || "index";
+  /* screens without a tool entry (home, sign-in, admin, legal pages) only get the site footer */
+  var footerOnly = !M[page];
 
   var css = document.createElement("style");
   css.textContent =
@@ -122,10 +125,12 @@
     ".ba-next-card em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;color:#2563eb}" +
     ".ba-next-tag{font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;display:block}" +
     "@media (max-width:720px){.ba-next{padding:0 16px 10px}}@media (max-width:820px){.ba-next-grid{grid-template-columns:1fr}}" +
-    "@media print{.ba-ad,.ba-next{display:none !important}}";
+    ".ba-foot{max-width:1240px;margin:30px auto 0;padding:18px 25px 28px;border-top:1px solid #e4e7ec;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#667085}" +
+    ".ba-foot a{color:#475467;text-decoration:none}.ba-foot a:hover{color:#2563eb;text-decoration:underline}.ba-foot span{margin-left:auto}" +
+    "@media print{.ba-ad,.ba-next,.ba-foot{display:none !important}}";
   document.head.appendChild(css);
 
-  var slotTop, slotBottom, nextEl, howEl, genHow;
+  var slotTop, slotBottom, nextEl, howEl, genHow, howBox = null, footEl = null;
 
   function adEl(pos) {
     var a = document.createElement("aside");
@@ -133,7 +138,18 @@
     return a;
   }
 
+  function buildFooterOnly() {
+    if (document.querySelector(".ba-foot")) { return true; }
+    if (!document.body) { return false; }
+    footEl = document.createElement("footer");
+    footEl.className = "ba-foot";
+    document.body.appendChild(footEl);
+    render();
+    return true;
+  }
+
   function build() {
+    if (footerOnly) { return buildFooterOnly(); }
     var main = document.querySelector("main") || document.querySelector(".container");
     var hero = main && main.querySelector(".hero");
     if (!main || !hero) { return false; }
@@ -144,9 +160,23 @@
     hero.parentNode.insertBefore(wrap, hero.nextSibling);
 
     var existing = main.querySelector("details.rules, details.help, section.info-box");
+    if (existing && existing.tagName !== "DETAILS") {
+      /* an always-open help card becomes the same collapsible box as on every other screen */
+      var box = document.createElement("details");
+      box.className = "help";
+      var sum = document.createElement("summary");
+      box.appendChild(sum);
+      var body = document.createElement("div");
+      body.className = "ba-howto-body";
+      while (existing.firstChild) { body.appendChild(existing.firstChild); }
+      box.appendChild(body);
+      existing.parentNode.replaceChild(box, existing);
+      existing = box;
+    }
     if (existing) {
       existing.removeAttribute("open");
       wrap.appendChild(existing);
+      howBox = existing;
       genHow = null;
     } else if (HOWTO[page]) {
       genHow = document.createElement("details");
@@ -160,16 +190,43 @@
     nextEl.className = "ba-next";
     document.body.appendChild(slotBottom);
     document.body.appendChild(nextEl);
+    footEl = document.createElement("footer");
+    footEl.className = "ba-foot";
+    document.body.appendChild(footEl);
     render();
     return true;
   }
 
+  var TITLES = {
+    index: ["BAForge AI - Business Analysis and QA tools", "BAForge AI - İş Analizi ve QA araçları"],
+    login: ["BAForge AI - Sign in", "BAForge AI - Giriş yap"],
+    admin: ["BAForge AI - Admin panel", "BAForge AI - Yönetim paneli"],
+    privacy: ["BAForge AI - Privacy Notice", "BAForge AI - Gizlilik ve KVKK Aydınlatma Metni"],
+    terms: ["BAForge AI - Terms of Use", "BAForge AI - Kullanım Koşulları"],
+    about: ["BAForge AI - About & contact", "BAForge AI - Hakkında ve iletişim"]
+  };
+
   function render() {
     var l = L(), t = T[l], idx = l === "tr" ? 2 : 1, di = l === "tr" ? 4 : 3;
+    /* the browser tab title follows the screen language */
+    if (M[page]) { document.title = "BAForge AI - " + M[page][idx]; }
+    else if (TITLES[page]) { document.title = TITLES[page][l === "tr" ? 1 : 0]; }
+    if (howBox) {
+      var s0 = howBox.querySelector("summary");
+      if (s0) { s0.textContent = t.how; }
+    }
+    if (footEl) {
+      footEl.innerHTML =
+        "<a href='/about.html'>" + t.about + "</a>" +
+        "<a href='/privacy.html'>" + t.privacy + "</a>" +
+        "<a href='/terms.html'>" + t.terms + "</a>" +
+        "<span>© " + new Date().getFullYear() + " " + t.rights + "</span>";
+    }
     if (genHow) {
       var steps = HOWTO[page][l].map(function (s) { return "<li>" + s + "</li>"; }).join("");
       genHow.innerHTML = "<summary>" + t.how + "</summary><ol>" + steps + "</ol>";
     }
+    if (!nextEl) { return; }
     var list = NEXT[page] || [], isBA = !!HOWTO[page] || page === "requirement" || page === "requirement-analyzer";
     nextEl.innerHTML =
       "<h2>" + t.more + "</h2><div class='ba-next-grid'>" +
@@ -184,12 +241,51 @@
 
   /* history / prev-next blocks added by other scripts must not end up below the suggestions */
   function keepLast() {
+    if (footerOnly) { if (footEl && document.body.lastElementChild !== footEl) { document.body.appendChild(footEl); } return; }
     if (!nextEl) { return; }
     var b = document.body, last = b.lastElementChild;
-    if (last !== nextEl) { b.appendChild(slotBottom); b.appendChild(nextEl); }
+    if (last !== footEl) { b.appendChild(slotBottom); b.appendChild(nextEl); if (footEl) { b.appendChild(footEl); } }
+  }
+
+
+  /* Screen-reader names for form fields that have no label (including rows added later):
+     taken from the column header, a nearby heading, the placeholder or the field's id. */
+  function hasName(el) {
+    if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.title) { return true; }
+    if (el.closest("label")) { return true; }
+    return !!(el.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]'));
+  }
+  function guessName(el) {
+    var td = el.closest("td");
+    if (td) {
+      var table = td.closest("table"), i = Array.prototype.indexOf.call(td.parentNode.children, td);
+      var th = table && table.querySelector("thead tr") ? table.querySelector("thead tr").children[i] : null;
+      if (th && th.textContent.trim()) { return th.textContent.trim(); }
+    }
+    var row = el.closest(".field-row, .row, tr, li, .grid-row");
+    if (row && el.dataset && el.dataset.k) { return el.dataset.k; }
+    var box = el.closest(".analysis-card, .card-section, .box, .panel, section, .field, div");
+    for (var depth = 0; box && depth < 3; depth++, box = box.parentElement) {
+      var h = box.querySelector("h1,h2,h3,h4,h5,.label,.title,strong");
+      if (h && h.textContent.trim() && h.textContent.trim().length < 60) { return h.textContent.trim(); }
+    }
+    if (el.placeholder && el.placeholder.trim()) { return el.placeholder.trim().slice(0, 60); }
+    return (el.name || el.id || el.className || el.type || "").replace(/[-_]+/g, " ").trim();
+  }
+  function labelFields(rootEl) {
+    var list = (rootEl || document).querySelectorAll("input:not([type=hidden]):not([type=button]):not([type=submit]), select, textarea");
+    Array.prototype.forEach.call(list, function (el) { if (!hasName(el)) { var n = guessName(el); if (n) { el.setAttribute("aria-label", n); } } });
+  }
+  var labelSoon = (function () { var t; return function () { clearTimeout(t); t = setTimeout(function () { labelFields(); }, 300); }; })();
+  function watchFields() {
+    labelFields();
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      new MutationObserver(labelSoon).observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   function start() {
+    watchFields();
     setTimeout(keepLast, 600); setTimeout(keepLast, 1800);
     window.addEventListener("load", function () { setTimeout(keepLast, 100); });
     var tries = 0;
@@ -199,6 +295,6 @@
     })();
   }
 
-  window.addEventListener("baforge:language-changed", function () { if (nextEl) { setTimeout(render, 0); } });
+  window.addEventListener("baforge:language-changed", function () { if (nextEl || footEl) { setTimeout(render, 0); } });
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", start); } else { start(); }
 })();

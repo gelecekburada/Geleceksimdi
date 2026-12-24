@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - Functional Spec Builder</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="BAForge AI Fonksiyonel Analiz (şimdilik kapalı)." />
   <link rel="stylesheet" href="/core/tool-ui.css" />
   <style>
     main { max-width: 1320px; }
@@ -172,5 +175,26 @@
 <script src="/core/spec-revise.js"></script>
 <script src="/core/spec-page.js"></script>
 <script src="/nav.js"></script>
+<script src="/core/page-shell.js"></script>
+<script>
+/* This screen is switched off for now: say so at the top instead of letting it look usable. */
+(function () {
+  function show() {
+    var main = document.querySelector("main") || document.body;
+    if (!main || document.getElementById("closedNotice")) { return; }
+    var tr = (function () { try { return localStorage.getItem("baforge-language") === "tr"; } catch (e) { return false; } })();
+    var box = document.createElement("div");
+    box.id = "closedNotice";
+    box.setAttribute("role", "status");
+    box.style.cssText = "max-width:1100px;margin:18px auto;padding:14px 18px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:15px;line-height:1.6";
+    box.innerHTML = tr
+      ? "<b>Bu ekran şimdilik kapalı.</b> Fonksiyonel Analiz özelliği yeniden düzenleniyor ve şu an sonuç üretmiyor. Gereksinimlerinizi analiz etmek için <a href='/requirement-analyzer.html'>Gereksinim Analizi</a> ekranını kullanabilirsiniz."
+      : "<b>This screen is switched off for now.</b> The Functional Spec feature is being reworked and does not produce results at the moment. Use <a href='/requirement-analyzer.html'>Requirement Intelligence</a> to analyse your requirements.";
+    main.insertBefore(box, main.firstChild);
+    Array.prototype.forEach.call(document.querySelectorAll("main button.primary, main .btn.primary"), function (b) { b.disabled = true; b.title = tr ? "Şimdilik kapalı" : "Switched off for now"; });
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", show); } else { show(); }
+})();
+</script>
 </body>
 </html>

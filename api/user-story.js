@@ -231,6 +231,7 @@ JSON STRUCTURE:
         body: JSON.stringify({
           model: require("./_lib/respond").aiModel(),
             max_output_tokens: require("./_lib/respond").aiMaxTokens(16000),
+            store: false,
           input: prompt
         })
       }

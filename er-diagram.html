@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - ER Diagram Designer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="Tabloları ve ilişkileri modelleyin." />
   <link rel="stylesheet" href="/core/tool-ui.css" />
 <link rel="stylesheet" href="/core/ba-unify.css">
 </head>
@@ -18,6 +20,7 @@
 
 BADiagramPage.init({
   page: 'er-diagram', kind: 'er', dir: true, defaultDir: 'LR',
+  sampleTr: 'Musteri\n  id PK\n  ad_soyad\n  eposta UK\nSiparis\n  id PK\n  musteri_id FK\n  olusturma_tarihi\nSiparisSatiri\n  id PK\n  siparis_id FK\n  urun_id FK\n  adet\nUrun\n  id PK\n  ad\n  fiyat\nMusteri 1--* Siparis : verir\nSiparis 1--* SiparisSatiri : içerir\nUrun 1--* SiparisSatiri : yer alır',
   sample: 'Customer\n  id PK\n  name\n  email UK\nOrder\n  id PK\n  customer_id FK\n  created_at\nOrderLine\n  id PK\n  order_id FK\n  product_id FK\n  qty\nProduct\n  id PK\n  name\n  price\nCustomer 1--* Order : places\nOrder 1--* OrderLine : contains\nProduct 1--* OrderLine : appears in',
   dict: {
     en: {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAForge AI - Kullanım Koşulları</title>
+  <meta name="description" content="BAForge AI kullanım koşulları: hizmetin kapsamı, yapay zekâ çıktıları, sorumluluklar ve hesap kuralları." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/core/tool-ui.css" />
+  <style>
+    .legal { max-width: 860px; margin: 0 auto; }
+    .legal h2 { font-size: 19px; margin: 26px 0 8px; color: var(--heading); }
+    .legal p, .legal li { font-size: 15px; line-height: 1.7; color: var(--text); }
+    .legal ul { padding-left: 22px; }
+    .legal table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 4px; display: block; overflow-x: auto; }
+    @media (min-width: 720px) { .legal table { display: table; } }
+    .legal { overflow-wrap: anywhere; }
+    .legal th, .legal td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .legal th { background: #f8fafc; }
+    .legal .updated { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1 data-t="title">Kullanım Koşulları</h1>
+    <p data-t="subtitle">Siteyi kullanırken geçerli olan kısa ve açık kurallar.</p>
+  </section>
+  <section class="card legal" id="body"></section>
+</main>
+<script src="/core/tool-ui.js"></script>
+<script>
+(function () {
+  "use strict";
+  var TR = '<p class="updated">Son güncelleme: 24 Aralık 2026</p><h2>1. Hizmet</h2><p>BAForge AI; iş analistleri, test uzmanları ve geliştiriciler için gereksinim analizi, user story, kabul kriteri, test senaryosu, diyagram ve dönüştürme araçları sunar. Araçlar ücretsizdir ve olduğu gibi sunulur; özellikler önceden haber verilmeden değişebilir.</p><h2>2. Yapay zekâ çıktıları</h2><p>Yapay zekâ ile üretilen içerikler hatalı, eksik veya güncel olmayan bilgi içerebilir. Çıktıları kullanmadan önce kontrol etmek sizin sorumluluğunuzdadır; bunlar profesyonel, hukuki veya teknik onay yerine geçmez.</p><h2>3. Kullanım limitleri</h2><p>Yapay zekâ özelliklerinin günlük kullanım hakkı vardır. Giriş yapmayan ziyaretçilerin hakkı daha düşüktür. Limitleri aşmak için sahte veya çok sayıda hesap açmak yasaktır; bu durumda hesaplar kapatılabilir.</p><h2>4. Sizin sorumluluklarınız</h2><ul><li>Hesap bilgilerinizi gizli tutun.</li><li>Başkalarına ait kişisel verileri, gizli şirket bilgilerini veya hukuka aykırı içerikleri yapay zekâ özelliklerine girmeyin.</li><li>Siteyi zarar verecek, aşırı yükleyecek veya otomatik olarak kötüye kullanacak şekilde kullanmayın.</li></ul><h2>5. Fikri haklar</h2><p>Araçlarla ürettiğiniz çıktılar size aittir. Sitenin tasarımı ve yazılımı BAForge AI\'a aittir.</p><h2>6. Sorumluluğun sınırı</h2><p>Site ve araçlar olduğu gibi sunulur. Çıktıların kullanımından doğan doğrudan veya dolaylı zararlardan, yürürlükteki hukukun izin verdiği ölçüde sorumluluk kabul edilmez.</p><h2>7. Gizlilik</h2><p>Kişisel verileriniz <a href="/privacy.html">Gizlilik ve KVKK Aydınlatma Metni</a>\'ne göre işlenir.</p><h2>8. Değişiklikler ve iletişim</h2><p>Bu koşullar güncellenebilir; güncel hâli her zaman bu sayfadadır. Sorularınız için <a href="/about.html">Hakkında ve iletişim</a> sayfasına bakın.</p>';
+  var EN = '<p class="updated">Last updated: 24 December 2026</p><h2>1. The service</h2><p>BAForge AI offers requirement analysis, user story, acceptance criteria, test case, diagram and conversion tools for business analysts, testers and developers. The tools are free and provided as they are; features may change without notice.</p><h2>2. AI output</h2><p>AI-generated content can be wrong, incomplete or out of date. Checking it before use is your responsibility; it is not a substitute for professional, legal or technical approval.</p><h2>3. Usage limits</h2><p>AI features have a daily allowance; visitors who are not signed in get a smaller one. Creating fake or many accounts to get around the limits is not allowed and such accounts may be closed.</p><h2>4. Your responsibilities</h2><ul><li>Keep your account details secret.</li><li>Do not enter other people\'s personal data, confidential company information or unlawful content into AI features.</li><li>Do not use the site in a way that harms it, overloads it or abuses it automatically.</li></ul><h2>5. Ownership</h2><p>The output you create with the tools is yours. The site\'s design and software belong to BAForge AI.</p><h2>6. Limitation of liability</h2><p>The site and tools are provided as they are. To the extent the law allows, no liability is accepted for direct or indirect damage from using the output.</p><h2>7. Privacy</h2><p>Your personal data is processed as described in the <a href="/privacy.html">Privacy Notice</a>.</p><h2>8. Changes and contact</h2><p>These terms may be updated; the current version is always on this page. For questions see <a href="/about.html">About & contact</a>.</p>';
+  BATool.applyI18n({ en: { title: "Terms of Use", subtitle: "Short and clear rules for using the site." }, tr: { title: "Kullanım Koşulları", subtitle: "Siteyi kullanırken geçerli olan kısa ve açık kurallar." } });
+  document.getElementById("body").innerHTML = BATool.lang() === "tr" ? TR : EN;
+  window.addEventListener("baforge:language-changed", function () { location.reload(); });
+})();
+</script>
+<script src="/nav.js"></script>
+<script src="/core/page-shell.js"></script>
+</body>
+</html>

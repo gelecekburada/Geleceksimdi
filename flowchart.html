@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAForge AI - Flowchart Designer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="Basit metinden akış şeması çizin." />
   <link rel="stylesheet" href="/core/tool-ui.css" />
 <link rel="stylesheet" href="/core/ba-unify.css">
 </head>
@@ -18,6 +20,7 @@
 
 BADiagramPage.init({
   page: 'flowchart', kind: 'flowchart', dir: true, defaultDir: 'TD',
+  sampleTr: 'flowchart TD\nA[Müşteri sipariş verir] --> B{Stok var mı?}\nB -->|Evet| C(Ürünleri ayır)\nB -->|Hayır| D[Müşteriyi bilgilendir]\nC --> E{Ödeme başarılı mı?}\nE -->|Evet| F[Siparişi kargola]\nE -->|Hayır| D\nF --> G((Bitti))\nD --> G',
   sample: 'flowchart TD\nA[Customer submits order] --> B{Stock available?}\nB -->|Yes| C(Reserve items)\nB -->|No| D[Notify customer]\nC --> E{Payment OK?}\nE -->|Yes| F[Ship order]\nE -->|No| D\nF --> G((Done))\nD --> G',
   dict: {
     en: {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAForge AI - Hakkında ve iletişim</title>
+  <meta name="description" content="BAForge AI nedir, kimler için yapıldı ve bize nasıl ulaşabilirsiniz." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/core/tool-ui.css" />
+  <style>
+    .legal { max-width: 860px; margin: 0 auto; }
+    .legal h2 { font-size: 19px; margin: 26px 0 8px; color: var(--heading); }
+    .legal p, .legal li { font-size: 15px; line-height: 1.7; color: var(--text); }
+    .legal ul { padding-left: 22px; }
+    .legal table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 4px; display: block; overflow-x: auto; }
+    @media (min-width: 720px) { .legal table { display: table; } }
+    .legal { overflow-wrap: anywhere; }
+    .legal th, .legal td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .legal th { background: #f8fafc; }
+    .legal .updated { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1 data-t="title">Hakkında ve iletişim</h1>
+    <p data-t="subtitle">BAForge AI nedir ve bize nasıl ulaşırsınız?</p>
+  </section>
+  <section class="card legal" id="body"></section>
+</main>
+<script src="/core/tool-ui.js"></script>
+<script>
+(function () {
+  "use strict";
+  var TR = '<h2>BAForge AI nedir?</h2><p>BAForge AI, iş analistleri, test (QA) uzmanları ve geliştiriciler için ücretsiz bir araç setidir. Bir gereksinimi analiz edip user story, kabul kriterleri, UAT senaryoları, test verisi, süreç akışı, izlenebilirlik matrisi ve BA dokümanına adım adım dönüştürür. Yanında JSON, SQL, regex, sahte veri, API tasarımı, Word → JasperReports dönüştürücü ve diyagram araçları vardır.</p><h2>Verileriniz</h2><p>Yapay zekâ kullanmayan araçlar her şeyi tarayıcınızda yapar; verileriniz sunucuya gitmez. Yapay zekâ özelliklerinde ne olduğunu <a href="/privacy.html">Gizlilik ve KVKK Aydınlatma Metni</a>\'nde anlattık.</p><h2>İletişim</h2><p>Hata bildirmek, öneri vermek, verilerinizle ilgili bir talepte bulunmak veya bize ulaşmak için her sayfanın sağ altındaki <b>Geri bildirim</b> düğmesini kullanın. Mesajlarınız doğrudan yöneticiye ulaşır.</p>';
+  var EN = '<h2>What is BAForge AI?</h2><p>BAForge AI is a free toolkit for business analysts, testers (QA) and developers. It turns a requirement step by step into user stories, acceptance criteria, UAT test cases, test data, a process flow, a traceability matrix and a BA document. Next to that there are JSON, SQL, regex, mock data, API design, Word → JasperReports and diagram tools.</p><h2>Your data</h2><p>Tools without AI do everything in your browser; your data never reaches a server. What happens in AI features is explained in the <a href="/privacy.html">Privacy Notice</a>.</p><h2>Contact</h2><p>To report a bug, suggest an idea, make a request about your data or simply reach us, use the <b>Feedback</b> button at the bottom right of every page. Messages go straight to the administrator.</p>';
+  BATool.applyI18n({ en: { title: "About & contact", subtitle: "What BAForge AI is and how to reach us." }, tr: { title: "Hakkında ve iletişim", subtitle: "BAForge AI nedir ve bize nasıl ulaşırsınız?" } });
+  document.getElementById("body").innerHTML = BATool.lang() === "tr" ? TR : EN;
+  window.addEventListener("baforge:language-changed", function () { location.reload(); });
+})();
+</script>
+<script src="/nav.js"></script>
+<script src="/core/page-shell.js"></script>
+</body>
+</html>

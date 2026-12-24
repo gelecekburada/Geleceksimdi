@@ -30,6 +30,7 @@
     var L = BATool.lang();
     var T = dict[L];
     var zoom = 1, lastSvg = "", lastOk = null;
+    function sampleText() { return BATool.lang() === "tr" && cfg.sampleTr ? cfg.sampleTr : cfg.sample; }
 
     var app = $("app");
     app.innerHTML =
@@ -86,6 +87,11 @@
       preview.innerHTML = r.svg;
       var svg = preview.querySelector("svg");
       svg.setAttribute("data-w", svg.getAttribute("width")); svg.setAttribute("data-h", svg.getAttribute("height"));
+      if (!userZoomed && preview.clientWidth > 40) {
+        var fitW = (preview.clientWidth - 8) / svg.getAttribute("data-w");
+        var fitH = preview.clientHeight > 80 ? (preview.clientHeight - 8) / svg.getAttribute("data-h") : fitW;
+        zoom = Math.max(0.25, Math.min(1, fitW, fitH));
+      }
       applyZoom();
       BATool.status("ok", T.ok);
       BATool.warnings(r.warnings);
@@ -105,8 +111,9 @@
     src.addEventListener("input", recordSoon);
     if (cfg.dir) { $("dir").addEventListener("change", recordSoon); }
 
-    $("zIn").addEventListener("click", function () { zoom = Math.min(3, zoom + 0.25); applyZoom(); });
-    $("zOut").addEventListener("click", function () { zoom = Math.max(0.25, zoom - 0.25); applyZoom(); });
+    var userZoomed = false;
+    $("zIn").addEventListener("click", function () { userZoomed = true; zoom = Math.min(3, zoom + 0.25); applyZoom(); });
+    $("zOut").addEventListener("click", function () { userZoomed = true; zoom = Math.max(0.25, zoom - 0.25); applyZoom(); });
     $("zFit").addEventListener("click", function () {
       var svg = preview.querySelector("svg"); if (!svg) { return; }
       zoom = Math.min(1, (preview.clientWidth - 8) / svg.getAttribute("data-w")); applyZoom();
@@ -118,12 +125,13 @@
       return '<?xml version="1.0" encoding="UTF-8"?>\n' + tmp.innerHTML;
     }
 
+    function cannotExport() { BATool.status("error", src.value.trim() ? T.fixFirst : T.empty); }
     $("svgButton").addEventListener("click", function () {
-      if (!lastSvg) { BATool.status("error", T.empty); return; }
+      if (!lastSvg) { cannotExport(); return; }
       BATool.download(cfg.kind + ".svg", plainSvg(), "image/svg+xml");
     });
     $("pngButton").addEventListener("click", function () {
-      if (!lastSvg) { BATool.status("error", T.empty); return; }
+      if (!lastSvg) { cannotExport(); return; }
       var img = new Image(), url = URL.createObjectURL(new Blob([plainSvg()], { type: "image/svg+xml" }));
       img.onload = function () {
         var w = img.naturalWidth || 800, h = img.naturalHeight || 600, c = document.createElement("canvas");
@@ -144,7 +152,7 @@
       if (!src.value) { BATool.status("error", T.empty); return; }
       BATool.copy(src.value, function () { BATool.status("ok", T.copied); }, function () { BATool.status("error", T.copyFail); });
     });
-    $("sampleButton").addEventListener("click", function () { src.value = cfg.sample; draw(); recordSoon(); });
+    $("sampleButton").addEventListener("click", function () { src.value = sampleText(); draw(); recordSoon(); });
     $("clearButton").addEventListener("click", function () { src.value = ""; draw(); src.focus(); });
 
     if (window.BAHistory) {
@@ -156,7 +164,7 @@
       });
     }
 
-    src.value = cfg.sample;
+    src.value = sampleText();
     draw();
   }
 

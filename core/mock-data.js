@@ -46,27 +46,34 @@
     var r = ctx.r, P = POOLS[ctx.locale] || POOLS.en;
     function pick(a) { return a[Math.floor(r() * a.length)]; }
     function int(lo, hi) { return lo + Math.floor(r() * (hi - lo + 1)); }
+    function person() {
+      if (!ctx.row) { return { first: pick(P.first), last: pick(P.last) }; }
+      if (!ctx.row.person) { ctx.row.person = { first: pick(P.first), last: pick(P.last) }; }
+      return ctx.row.person;
+    }
     switch (type) {
       case "sequence": return (Number(f.start) || 1) + ctx.i;
       case "uuid": {
         var h = ""; for (var k = 0; k < 32; k++) { h += Math.floor(r() * 16).toString(16); }
         return h.slice(0, 8) + "-" + h.slice(8, 12) + "-4" + h.slice(13, 16) + "-" + "89ab"[Math.floor(r() * 4)] + h.slice(17, 20) + "-" + h.slice(20, 32);
       }
-      case "firstName": return pick(P.first);
-      case "lastName": return pick(P.last);
-      case "fullName": return pick(P.first) + " " + pick(P.last);
-      case "email": return ascii((pick(P.first) + "." + pick(P.last)).toLowerCase()) + int(1, 99) + "@example.com";
+      /* one person per row, so name, surname and e-mail in the same row belong together */
+      case "firstName": return person().first;
+      case "lastName": return person().last;
+      case "fullName": return person().first + " " + person().last;
+      case "email": return ascii((person().first + "." + person().last).toLowerCase()) + int(1, 99) + "@example.com";
       case "phone": return ctx.locale === "tr" ? "+90 555 " + pad(int(0, 999), 3) + " " + pad(int(0, 99), 2) + " " + pad(int(0, 99), 2) : "+1 555 01" + pad(int(0, 99), 2);
       case "city": return pick(P.city);
       case "country": return pick(P.country);
       case "company": return pick(P.company);
-      case "int": { var lo = f.min === undefined || f.min === "" ? 0 : Number(f.min), hi = f.max === undefined || f.max === "" ? 1000 : Number(f.max); if (hi < lo) { hi = lo; } return int(lo, hi); }
-      case "float": { var l2 = f.min === undefined || f.min === "" ? 0 : Number(f.min), h2 = f.max === undefined || f.max === "" ? 1000 : Number(f.max); return Math.round((l2 + r() * (h2 - l2)) * 100) / 100; }
+      case "int": { var lo = f.min === undefined || f.min === "" ? 0 : Number(f.min), hi = f.max === undefined || f.max === "" ? 1000 : Number(f.max); if (hi < lo) { var sw = lo; lo = hi; hi = sw; } return int(lo, hi); }
+      case "float": { var l2 = f.min === undefined || f.min === "" ? 0 : Number(f.min), h2 = f.max === undefined || f.max === "" ? 1000 : Number(f.max); if (h2 < l2) { var sw2 = l2; l2 = h2; h2 = sw2; } return Math.round((l2 + r() * (h2 - l2)) * 100) / 100; }
       case "bool": return r() < 0.5;
       case "date": case "datetime": {
         var from = Date.parse(f.min || "2024-01-01"), to = Date.parse(f.max || "2026-12-31");
         if (isNaN(from)) { from = Date.parse("2024-01-01"); }
-        if (isNaN(to) || to < from) { to = from + 86400000; }
+        if (isNaN(to)) { to = from + 86400000; }
+        if (to < from) { var sw3 = from; from = to; to = sw3; }
         var d = new Date(from + Math.floor(r() * (to - from + 1)));
         var iso = d.toISOString();
         return type === "date" ? iso.slice(0, 10) : iso.slice(0, 19) + "Z";
@@ -85,10 +92,10 @@
     var seed = opts.seed === undefined || opts.seed === "" ? 12345 : Number(opts.seed) || 12345;
     var r = rng(seed), rows = [];
     for (var i = 0; i < count; i++) {
-      var row = {};
+      var row = {}, shared = {};
       fields.forEach(function (f) {
         if (!f.name) { return; }
-        row[f.name] = make(f.type, f, { r: r, i: i, locale: opts.locale === "tr" ? "tr" : "en" });
+        row[f.name] = make(f.type, f, { r: r, i: i, row: shared, locale: opts.locale === "tr" ? "tr" : "en" });
       });
       rows.push(row);
     }
@@ -106,7 +113,23 @@
     if (typeof v === "boolean") { return v ? "TRUE" : "FALSE"; }
     return "'" + String(v).replace(/'/g, "''") + "'";
   }
-  function ident(s) { return /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) ? s : '"' + s.replace(/"/g, '""') + '"'; }
+  /* SQL words that cannot be used as a bare column or table name */
+  var RESERVED = ("add all alter and any as asc between by case check column constraint create cross current_date current_time current_timestamp current_user " +
+    "database default delete desc distinct drop else end except exists false fetch for foreign from full grant group having in index inner insert intersect " +
+    "into is join key left like limit natural not null offset on or order outer primary references right rows select session_user set some table then " +
+    "to true union unique update user using values view when where with window date time timestamp interval level comment").split(" ");
+  function ident(s) {
+    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) && RESERVED.indexOf(s.toLowerCase()) === -1 ? s : '"' + s.replace(/"/g, '""') + '"';
+  }
+  /* min/max given the wrong way round: they are swapped; the screen says so */
+  function reversedRanges(fields) {
+    return (fields || []).filter(function (f) {
+      if (!f || f.min === undefined || f.max === undefined || f.min === "" || f.max === "") { return false; }
+      if (f.type === "int" || f.type === "float") { return Number(f.max) < Number(f.min); }
+      if (f.type === "date" || f.type === "datetime") { return Date.parse(f.max) < Date.parse(f.min); }
+      return false;
+    }).map(function (f) { return f.name; });
+  }
 
   function format(rows, fmt, opts) {
     opts = opts || {};
@@ -140,7 +163,7 @@
     ]
   };
 
-  var api = { generate: generate, format: format, TYPES: TYPES, PRESETS: PRESETS, _rng: rng };
+  var api = { reversedRanges: reversedRanges, generate: generate, format: format, TYPES: TYPES, PRESETS: PRESETS, _rng: rng };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   if (root) { root.BAMock = api; }
 })(typeof window !== "undefined" ? window : null);
