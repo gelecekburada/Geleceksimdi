@@ -96,16 +96,16 @@ async function t(name, fn) { reset(); try { await fn(); n++; } catch (e) { conso
   await t("login: sign-up creates a confirmed user, no email is sent, signs in at once", async () => {
     assert.strictEqual((await run(login, "POST", { body: { action: "signup", email: "nope", password: "12345678" } })).statusCode, 400);
     assert.strictEqual((await run(login, "POST", { body: { action: "signup", email: "n@x.com", password: "short" } })).statusCode, 400);
-    const ok = await run(login, "POST", { body: { action: "signup", email: " New@X.com ", password: "sifre-12345" } });
+    const ok = await run(login, "POST", { body: { action: "signup", email: " New@X.com ", password: "sifre-12345", accept: true } });
     assert.strictEqual(ok.statusCode, 200); assert.ok(ok.body.session.access_token && ok.body.session.refresh_token && ok.body.session.expires_at);
     assert.strictEqual(otpCalls.length, 0);
     assert.ok(fake.db.profiles.some((p) => p.email === "new@x.com" && p.role === "user"));
     assert.ok(!JSON.stringify(ok.body).includes("service-key") && !JSON.stringify(ok.body).includes("anon-key"));
-    const dup = await run(login, "POST", { body: { action: "signup", email: "new@x.com", password: "baska-sifre-1" } });
+    const dup = await run(login, "POST", { body: { action: "signup", email: "new@x.com", password: "baska-sifre-1", accept: true } });
     assert.strictEqual(dup.statusCode, 409); assert.strictEqual(dup.body.code, "exists");
   });
   await t("login: sign-in with password, wrong password, and the token works", async () => {
-    await run(login, "POST", { body: { action: "signup", email: "p@x.com", password: "dogru-sifre-1" } });
+    await run(login, "POST", { body: { action: "signup", email: "p@x.com", password: "dogru-sifre-1", accept: true } });
     const ok = await run(login, "POST", { body: { action: "signin", email: "p@x.com", password: "dogru-sifre-1" } });
     assert.strictEqual(ok.statusCode, 200);
     const info = await run(require("../api/me"), "GET", { token: ok.body.session.access_token });
@@ -157,6 +157,56 @@ async function t(name, fn) { reset(); try { await fn(); n++; } catch (e) { conso
     assert.strictEqual((await run(admin, "POST", { token: "tok-" + AD, body: { action: "feedbackStatus", id: 5, status: "done" } })).statusCode, 200);
     assert.strictEqual(db.feedback[0].status, "done");
     assert.strictEqual((await run(admin, "POST", { token: "tok-" + AD, body: { action: "feedbackStatus", id: 5, status: "weird" } })).statusCode, 400);
+  });
+
+
+  await t("guard: anonymous visitor gets a small daily allowance (default 3), per IP", async () => {
+    const ip = { "x-forwarded-for": "9.9.9.9" };
+    for (let i = 0; i < 3; i++) { const { req, res } = mk("POST", { body: {}, headers: ip }); assert.strictEqual(await guard(req, res, "user-story"), true); }
+    const { req, res } = mk("POST", { body: { language: "tr" }, headers: ip });
+    assert.strictEqual(await guard(req, res, "user-story"), false); assert.strictEqual(res.statusCode, 429); assert.strictEqual(res.body.code, "anon_limit");
+    const other = mk("POST", { body: {}, headers: { "x-forwarded-for": "8.8.8.8" } });
+    assert.strictEqual(await guard(other.req, other.res, "user-story"), true, "another visitor is not affected");
+    process.env.AI_ANON_DAILY_LIMIT = "0";
+    try { const z = mk("POST", { body: {}, headers: { "x-forwarded-for": "7.7.7.7" } }); assert.strictEqual(await guard(z.req, z.res, "x"), false); assert.strictEqual(z.res.statusCode, 401); }
+    finally { delete process.env.AI_ANON_DAILY_LIMIT; }
+  });
+  await t("guard: a failed AI call gives the allowance back", async () => {
+    for (let i = 0; i < 3; i++) {
+      const { req, res } = mk("POST", { token: "tok-" + U1, body: {} });
+      assert.strictEqual(await guard(req, res, "uat"), true);
+      res.status(500).json({ error: "Server error" });
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    assert.strictEqual(db.usage_events.filter((e) => e.kind === "ai").length, 0, "failed calls removed");
+    const ok = mk("POST", { token: "tok-" + U1, body: {} });
+    assert.strictEqual(await guard(ok.req, ok.res, "uat"), true, "still allowed after 3 failures");
+    ok.res.status(200).json({ ok: true });
+    assert.strictEqual(db.usage_events.filter((e) => e.kind === "ai").length, 1, "successful call kept");
+  });
+  await t("guard: English server errors are turned into Turkish for Turkish users", async () => {
+    const { req, res } = mk("POST", { token: "tok-" + U1, body: { language: "tr" } });
+    await guard(req, res, "uat"); res.status(400).json({ error: "Please provide a clear requirement with at least 15 characters and 3 words." });
+    await new Promise((r) => setTimeout(r, 5));
+    assert.ok(/en az 15 karakter/.test(res.body.error), res.body.error);
+  });
+  await t("login: sign-up needs consent, refuses throwaway mail, at most 3 accounts per IP a day", async () => {
+    const h = { "x-forwarded-for": "5.5.5.5" };
+    const noConsent = await run(login, "POST", { body: { action: "signup", email: "a1@x.com", password: "sifre-12345" }, headers: h });
+    assert.strictEqual(noConsent.statusCode, 400); assert.strictEqual(noConsent.body.code, "consent");
+    const temp = await run(login, "POST", { body: { action: "signup", email: "a1@mailinator.com", password: "sifre-12345", accept: true }, headers: h });
+    assert.strictEqual(temp.statusCode, 400); assert.strictEqual(temp.body.code, "disposable");
+    for (let i = 1; i <= 3; i++) { assert.strictEqual((await run(login, "POST", { body: { action: "signup", email: "s" + i + "@x.com", password: "sifre-12345", accept: true }, headers: h })).statusCode, 200); }
+    const fourth = await run(login, "POST", { body: { action: "signup", email: "s4@x.com", password: "sifre-12345", accept: true }, headers: h });
+    assert.strictEqual(fourth.statusCode, 429); assert.strictEqual(fourth.body.code, "signup_limit");
+  });
+  await t("login: wrong-password limit is kept in the database (holds across server instances)", async () => {
+    const h = { "x-forwarded-for": "6.6.6.6" };
+    for (let i = 0; i < 10; i++) { const r = await run(login, "POST", { body: { action: "signin", email: "u1@x.com", password: "yanlis-" + i }, headers: h }); assert.strictEqual(r.statusCode, 401); }
+    // a fresh server instance (empty memory) must still refuse
+    delete require.cache[require.resolve("../api/auth-login")];
+    const fresh = require("../api/auth-login");
+    assert.strictEqual((await run(fresh, "POST", { body: { action: "signin", email: "u1@x.com", password: "yanlis-x" }, headers: h })).statusCode, 429);
   });
 
   Date.now = realNow;

@@ -27,7 +27,9 @@ function filterRows(rows, params) {
   let out = rows.slice();
   for (const [k, v] of params) {
     if (["select", "order"].includes(k)) continue;
-    const m = /^(eq|gte)\.(.*)$/.exec(v); if (!m) continue;
+    const m = /^(eq|gte|is|like)\.(.*)$/.exec(v); if (!m) continue;
+    if (m[1] === "is") { out = out.filter((r) => m[2] === "null" ? r[k] === null || r[k] === undefined : String(r[k]) === m[2]); continue; }
+    if (m[1] === "like") { const re = new RegExp("^" + m[2].split("*").map((x) => x.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$"); out = out.filter((r) => re.test(String(r[k]))); continue; }
     out = out.filter((r) => m[1] === "eq" ? String(r[k]) === m[2] : String(r[k]) >= m[2]);
   }
   return out;
@@ -60,8 +62,9 @@ global.fetch = async (url, opts = {}) => {
     assert.ok(h.apikey === "service-key", "REST must use the service key");
     const table = u.pathname.split("/")[3], rows = db[table];
     const method = opts.method || "GET";
-    if (method === "POST") { const b = JSON.parse(opts.body); const row = Object.assign({ id: nextId++, created_at: new Date(NOW).toISOString() }, b); rows.push(row); return json(201); }
+    if (method === "POST") { const b = JSON.parse(opts.body); const row = Object.assign({ id: nextId++, created_at: new Date(NOW).toISOString() }, b); rows.push(row); return json(201, h.Prefer === "return=representation" ? [row] : undefined); }
     const matched = filterRows(rows, u.searchParams);
+    if (method === "DELETE") { matched.forEach((r) => rows.splice(rows.indexOf(r), 1)); return json(204); }
     if (method === "PATCH") {
       const b = JSON.parse(opts.body); matched.forEach((r) => Object.assign(r, b));
       return json(200, h.Prefer === "return=representation" ? matched : undefined);

@@ -1,4 +1,5 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
+  require("./_lib/respond").localize(req, res);
   /*
    * BAForge AI
    * Process Flow Generator API
@@ -260,7 +261,7 @@ JSON RULES:
     ===================================================== */
 
     const response =
-      await fetch(
+      await require("./_lib/respond").aiFetch(
         "https://api.openai.com/v1/responses",
         {
           method: "POST",
@@ -274,7 +275,8 @@ JSON RULES:
           },
 
           body: JSON.stringify({
-            model: "gpt-5.6-luna",
+            model: require("./_lib/respond").aiModel(),
+            max_output_tokens: require("./_lib/respond").aiMaxTokens(16000),
 
             input: prompt
           })

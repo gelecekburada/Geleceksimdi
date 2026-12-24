@@ -64,7 +64,7 @@
     en: {
       pageTitle: "BAForge AI - Admin", title: "Admin panel", subtitle: "Users, usage and feedback. Only administrators can see this page.",
       goLogin: "Sign in", tOverview: "Overview", tUsers: "Users", tAi: "AI usage", tFeedback: "Feedback",
-      needLogin: "Please sign in with an administrator account.", notAdmin: "This account is not an administrator.", loadFail: "Could not load data. Try again.",
+      needLogin: "Please sign in with an administrator account.", notAdmin: "This account is not an administrator.", disabled: "This account is disabled. Please contact an administrator.", loadFail: "Could not load data. Try again.",
       users: "Users", activeUsers: "Active accounts", admins: "Admins", newUsers: "New (7 days)", active7: "Active users (7 days)", openFb: "Open feedback",
       aiPerDay: "AI requests per day (last 14 days)", pagesPerDay: "Page views per day (signed-in users, last 14 days)", toolsTitle: "Tools (last 30 days)",
       tool: "Tool", pages: "Page views", ai: "AI requests", email: "Email", role: "Role", active: "Active", limit: "Daily AI limit", joined: "Joined", lastSeen: "Last seen",
@@ -76,7 +76,7 @@
     tr: {
       pageTitle: "BAForge AI - Yönetim", title: "Yönetim paneli", subtitle: "Kullanıcılar, kullanım ve geri bildirimler. Bu sayfayı yalnızca yöneticiler görebilir.",
       goLogin: "Giriş yap", tOverview: "Genel bakış", tUsers: "Kullanıcılar", tAi: "Yapay zekâ kullanımı", tFeedback: "Geri bildirim",
-      needLogin: "Lütfen yönetici hesabıyla giriş yapın.", notAdmin: "Bu hesap yönetici değil.", loadFail: "Veriler yüklenemedi. Tekrar deneyin.",
+      needLogin: "Lütfen yönetici hesabıyla giriş yapın.", notAdmin: "Bu hesap yönetici değil.", disabled: "Bu hesap devre dışı. Lütfen bir yönetici ile iletişime geçin.", loadFail: "Veriler yüklenemedi. Tekrar deneyin.",
       users: "Kullanıcı", activeUsers: "Aktif hesap", admins: "Yönetici", newUsers: "Yeni (7 gün)", active7: "Aktif kullanıcı (7 gün)", openFb: "Açık geri bildirim",
       aiPerDay: "Günlük yapay zekâ isteği (son 14 gün)", pagesPerDay: "Günlük sayfa görüntüleme (giriş yapanlar, son 14 gün)", toolsTitle: "Araçlar (son 30 gün)",
       tool: "Araç", pages: "Sayfa görüntüleme", ai: "Yapay zekâ isteği", email: "E-posta", role: "Rol", active: "Aktif", limit: "Günlük yapay zekâ limiti", joined: "Katıldı", lastSeen: "Son görülme",
@@ -178,6 +178,7 @@
   if (!BAAuth.isSignedIn()) { gate(T.needLogin); return; }
   BAAuth.me(true).then(function (info) {
     if (!info) { gate(T.needLogin); return; }
+    if (info.is_active === false) { gate(T.disabled); return; }
     if (info.role !== "admin") { gate(T.notAdmin); return; }
     myId = info.id; $("panel").hidden = false; load();
   });

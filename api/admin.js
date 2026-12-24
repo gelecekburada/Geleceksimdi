@@ -41,6 +41,7 @@ function summarize(profiles, events, feedbackOpen, now) {
   const tools = {};
   const active7 = new Set();
   const since7 = now - 7 * DAY;
+  events = events.filter((e) => !String(e.tool || "").startsWith("_")).map((e) => (String(e.tool || "").includes("@") ? Object.assign({}, e, { tool: String(e.tool).split("@")[0] }) : e));
   events.forEach((e) => {
     const t = Date.parse(e.created_at), k = dayKey(e.created_at);
     if (e.kind === "ai" && k in aiPerDay) { aiPerDay[k]++; }
@@ -113,6 +114,7 @@ async function requireAdmin(req, res) {
 }
 
 const handler = async (req, res) => {
+  require("./_lib/respond").localize(req, res);
   if (!sb.configured()) { return sb.send(res, 503, { error: "Not configured" }); }
   const admin = await requireAdmin(req, res);
   if (!admin) { return; }

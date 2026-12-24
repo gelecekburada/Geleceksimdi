@@ -3,6 +3,7 @@
 const sb = require("./_lib/sb");
 
 module.exports = async (req, res) => {
+  require("./_lib/respond").localize(req, res);
   if (req.method !== "POST") { return sb.send(res, 405, { error: "Method not allowed" }); }
   if (!sb.configured()) { return sb.send(res, 503, { error: "Not configured" }); }
   const rt = String((req.body || {}).refresh_token || "");

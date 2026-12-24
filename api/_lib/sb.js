@@ -93,16 +93,48 @@ function logEvent(userId, kind, tool) {
   return rest("usage_events", { method: "POST", body: { user_id: userId || null, kind, tool: String(tool || "unknown").slice(0, 60) }, prefer: "return=minimal" });
 }
 
+/* Same as logEvent but returns the new row id (or null), so the event can be taken back. */
+async function logEventId(userId, kind, tool) {
+  const r = await rest("usage_events?select=id", { method: "POST", body: { user_id: userId || null, kind, tool: String(tool || "unknown").slice(0, 60) }, prefer: "return=representation" });
+  return r.ok && Array.isArray(r.data) && r.data[0] ? r.data[0].id : null;
+}
+
+function deleteEvent(id) {
+  if (!id) { return Promise.resolve(null); }
+  return rest("usage_events?id=eq." + encodeURIComponent(id), { method: "DELETE", prefer: "return=minimal" });
+}
+
+/* A short, non-reversible key for the caller's IP address (optionally plus an extra value such as an e-mail). */
+function clientKey(req, extra) {
+  const h = (req && req.headers) || {};
+  const ip = String(h["x-forwarded-for"] || h["x-real-ip"] || (req.socket && req.socket.remoteAddress) || "unknown").split(",")[0].trim();
+  const salt = process.env.SUPABASE_SERVICE_ROLE_KEY ? process.env.SUPABASE_SERVICE_ROLE_KEY.slice(-16) : "baforge";
+  return require("crypto").createHash("sha256").update(salt + "|" + ip + "|" + String(extra || "").toLowerCase()).digest("hex").slice(0, 16);
+}
+
+/* Counts events whose tool is exactly `tool` since an ISO time (used for throttles kept in the database). */
+function countTool(kind, tool, sinceIso) {
+  return countRows(
+    "usage_events?select=id&kind=eq." + kind + "&tool=eq." + encodeURIComponent(tool) + "&created_at=gte." + encodeURIComponent(sinceIso)
+  );
+}
+
+/* AI calls made today by one anonymous visitor (events tagged "<tool>@<key>"). */
+function anonAiCountToday(key, now) {
+  return countRows(
+    "usage_events?select=id&kind=eq.ai&user_id=is.null&tool=like." + encodeURIComponent("*@" + key) + "&created_at=gte." + encodeURIComponent(istanbulDayStart(now))
+  );
+}
+
 function send(res, status, body) {
   res.status(status).json(body);
 }
 
 function lang(req) {
-  const b = req.body || {};
-  return b.language === "en" || (req.query && req.query.language === "en") ? "en" : "tr";
+  return require("./respond").lang(req);
 }
 
 module.exports = {
   cfg, configured, keyHeaders, call, rest, bearer, authUser, getProfile,
-  istanbulDayStart, countRows, aiCountToday, logEvent, send, lang
+  istanbulDayStart, countRows, aiCountToday, logEvent, logEventId, deleteEvent, clientKey, countTool, anonAiCountToday, send, lang
 };

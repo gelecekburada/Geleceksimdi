@@ -1,4 +1,5 @@
 module.exports = async (req, res) => {
+  require("./_lib/respond").localize(req, res);
 
   // =========================================================
   // METHOD
@@ -845,8 +846,8 @@ document-level scores and from each other.
     try {
 
       response =
-        await fetch(
-          "https://api.openai.com/v1/responses",
+        await require("./_lib/respond").aiFetch(
+        "https://api.openai.com/v1/responses",
           {
 
             method:
@@ -865,8 +866,8 @@ document-level scores and from each other.
             body:
               JSON.stringify({
 
-                model:
-                  "gpt-5.6-luna",
+                model: require("./_lib/respond").aiModel(),
+            max_output_tokens: require("./_lib/respond").aiMaxTokens(24000),
 
                 input,
 
@@ -1537,6 +1538,19 @@ document-level scores and from each other.
     // FINAL RESPONSE
     // =========================================================
 
+    // An answer without a summary and without any requirement is not an analysis:
+    // report it (the user's daily allowance is given back by the guard) instead of showing empty cards.
+    const hasSummary = Boolean(String(normalized.summary || "").trim());
+    const hasRequirements = Array.isArray(normalized.detectedRequirements) && normalized.detectedRequirements.some((r) => r && String(r.requirement || r.summary || r.title || "").trim());
+    const hasScores = [normalized.clarityScore, normalized.completenessScore, normalized.testabilityScore].some((v) => typeof v === "number" && v > 0);
+    if (!hasSummary && !hasRequirements && !hasScores) {
+      return res.status(502).json({
+        error: language === "tr"
+          ? "Yapay zekâ eksik bir analiz döndürdü. Lütfen tekrar deneyin."
+          : "The AI returned an incomplete analysis. Please try again."
+      });
+    }
+
     return res.status(200).json(
       normalized
     );
@@ -1553,7 +1567,7 @@ document-level scores and from each other.
     return res.status(500).json({
 
       error:
-        "Internal server error"
+        "Server error."
 
     });
 

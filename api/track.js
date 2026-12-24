@@ -16,5 +16,6 @@ async function handler(req, res) {
 }
 
 module.exports = async (req, res) => {
+  require("./_lib/respond").localize(req, res);
   try { return await handler(req, res); } catch (e) { return sb.send(res, 200, { ok: false }); }
 };

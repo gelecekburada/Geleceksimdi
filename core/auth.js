@@ -20,13 +20,13 @@
 
   var TXT = {
     en: {
-      signIn: "Sign in", account: "My account", feedback: "Feedback", admin: "Admin panel",
+      signIn: "Sign in", account: "My account", disabled: "account disabled", disabledTitle: "This account is disabled. AI features are closed. Please contact the administrator.", feedback: "Feedback", admin: "Admin panel",
       fbTitle: "Send feedback", fbBug: "Something is broken", fbIdea: "I have an idea", fbOther: "Other",
       fbPlaceholder: "Tell us what happened or what you would like to see…", fbSend: "Send", fbCancel: "Cancel",
       fbThanks: "Thank you! Your message was sent.", fbFail: "Could not send. Please try again.", fbShort: "Please write a few words."
     },
     tr: {
-      signIn: "Giriş yap", account: "Hesabım", feedback: "Geri bildirim", admin: "Yönetim paneli",
+      signIn: "Giriş yap", account: "Hesabım", disabled: "hesap devre dışı", disabledTitle: "Bu hesap devre dışı. Yapay zekâ özellikleri kapalı. Lütfen yönetici ile iletişime geçin.", feedback: "Geri bildirim", admin: "Yönetim paneli",
       fbTitle: "Geri bildirim gönder", fbBug: "Bir şey bozuk", fbIdea: "Bir fikrim var", fbOther: "Diğer",
       fbPlaceholder: "Ne olduğunu veya ne görmek istediğinizi yazın…", fbSend: "Gönder", fbCancel: "Vazgeç",
       fbThanks: "Teşekkürler! Mesajınız gönderildi.", fbFail: "Gönderilemedi. Lütfen tekrar deneyin.", fbShort: "Lütfen birkaç kelime yazın."
@@ -91,17 +91,33 @@
     try { var a = new URL(u, location.href); return a.origin === location.origin && /^\/api\//.test(a.pathname); } catch (e) { return false; }
   }
 
+  var API_TIMEOUT_MS = 120000;
+
+  /* Every /api/ call gets the page language and a time limit, so a stuck request never leaves a screen spinning. */
+  function sendApi(input, init, tok) {
+    init = Object.assign({}, init || {});
+    var h = new Headers(init.headers || (typeof input !== "string" && input && input.headers) || {});
+    if (tok && !h.has("Authorization")) { h.set("Authorization", "Bearer " + tok); }
+    if (!h.has("X-BAForge-Lang")) { h.set("X-BAForge-Lang", lang()); }
+    init.headers = h;
+    if (init.signal || typeof AbortController === "undefined") { return origFetch(input, init); }
+    var ctrl = new AbortController(), timedOut = false;
+    var timer = setTimeout(function () { timedOut = true; ctrl.abort(); }, API_TIMEOUT_MS);
+    init.signal = ctrl.signal;
+    return origFetch(input, init).then(function (r) { clearTimeout(timer); return r; }, function (e) {
+      clearTimeout(timer);
+      if (timedOut) {
+        throw new Error(lang() === "tr" ? "Sunucu zamanında yanıt vermedi. Lütfen tekrar deneyin." : "The server did not answer in time. Please try again.");
+      }
+      throw e;
+    });
+  }
+
   if (origFetch) {
     root.fetch = function (input, init) {
-      if (!isApiCall(input) || !readSession()) { return origFetch(input, init); }
-      return getToken().then(function (tok) {
-        if (!tok) { return origFetch(input, init); }
-        init = Object.assign({}, init || {});
-        var h = new Headers(init.headers || (typeof input !== "string" && input && input.headers) || {});
-        if (!h.has("Authorization")) { h.set("Authorization", "Bearer " + tok); }
-        init.headers = h;
-        return origFetch(input, init);
-      });
+      if (!isApiCall(input)) { return origFetch(input, init); }
+      if (!readSession()) { return sendApi(input, init, null); }
+      return getToken().then(function (tok) { return sendApi(input, init, tok); });
     };
   }
 
@@ -124,8 +140,8 @@
   function onChange(fn) { listeners.push(fn); }
 
   /* action: "signin" | "signup". Resolves { ok, error, code }; on success the session is stored. */
-  function credentials(action, email, password) {
-    return origFetch("/api/auth-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: action, email: email, password: password, language: lang() }) })
+  function credentials(action, email, password, accept) {
+    return origFetch("/api/auth-login", { method: "POST", headers: { "Content-Type": "application/json", "X-BAForge-Lang": lang() }, body: JSON.stringify({ action: action, email: email, password: password, accept: accept === true, language: lang() }) })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (r.ok && d.session && d.session.access_token) { writeSession(d.session); return { ok: true, error: "", code: "" }; }
@@ -196,8 +212,10 @@
     function paint(info) {
       var signed = !!info;
       chip.className = "baforge-account" + (signed ? " in" : "");
-      var label = signed ? (info.email || T.account) : T.signIn;
-      chip.textContent = label; chip.title = signed ? T.account : T.signIn;
+      var off = signed && info.is_active === false;
+      var label = signed ? (info.email || T.account) + (off ? " (" + T.disabled + ")" : "") : T.signIn;
+      chip.textContent = label; chip.title = off ? T.disabledTitle : (signed ? T.account : T.signIn);
+      if (off) { chip.style.background = "#7f1d1d"; }
       if (mlink) { mlink.textContent = signed ? T.account + " (" + (info.email || "") + ")" : T.signIn; }
     }
     paint(null);

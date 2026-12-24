@@ -1,4 +1,5 @@
 module.exports = async (req, res) => {
+  require("./_lib/respond").localize(req, res);
 
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -331,7 +332,7 @@ JSON STRUCTURE:
     // -----------------------------------------
 
     const response =
-      await fetch(
+      await require("./_lib/respond").aiFetch(
         "https://api.openai.com/v1/responses",
         {
           method: "POST",
@@ -346,8 +347,8 @@ JSON STRUCTURE:
 
           body: JSON.stringify({
 
-            model:
-              "gpt-5.6-luna",
+            model: require("./_lib/respond").aiModel(),
+            max_output_tokens: require("./_lib/respond").aiMaxTokens(16000),
 
             input:
               prompt

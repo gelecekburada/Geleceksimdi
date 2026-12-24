@@ -5,6 +5,7 @@ const sb = require("./_lib/sb");
 const hits = new Map(); // 5 messages / 10 min per IP
 
 module.exports = async (req, res) => {
+  require("./_lib/respond").localize(req, res);
   if (req.method !== "POST") { return sb.send(res, 405, { error: "Method not allowed" }); }
   const l = sb.lang(req);
   if (!sb.configured()) { return sb.send(res, 503, { error: l === "tr" ? "Geri bildirim henüz açık değil." : "Feedback is not enabled yet." }); }
