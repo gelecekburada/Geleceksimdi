@@ -2348,7 +2348,8 @@ function drawEdge(
   svg,
   from,
   to,
-  branch
+  branch,
+  label
 ){
 
   const nodeWidth =
@@ -2469,8 +2470,9 @@ function drawEdge(
     text.setAttribute(
       "y",
       String(
-        startY -
-        7
+        branch === "no"
+          ? startY + 16
+          : startY - 7
       )
     );
 
@@ -2494,8 +2496,12 @@ function drawEdge(
       color
     );
 
-    text.textContent =
-      branch.toUpperCase();
+    const trUi = (function(){ try{ return localStorage.getItem("baforge-language") === "tr"; }catch(e){ return false; } })();
+    const raw = String(label || "").trim();
+    const generic = !raw || /^(yes|no|evet|hayır|hayir)$/i.test(raw);
+    text.textContent = generic
+      ? (branch === "yes" ? (trUi ? "EVET" : "YES") : (trUi ? "HAYIR" : "NO"))
+      : raw.slice(0, 18);
 
 
     svg.appendChild(
@@ -2612,7 +2618,8 @@ function renderGraph(result){
         graphSvg,
         from,
         to,
-        edge.branch
+        edge.branch,
+        edge.label
       );
 
     }

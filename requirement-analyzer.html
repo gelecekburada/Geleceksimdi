@@ -3092,6 +3092,21 @@ function renderDetected(){
    TRANSFER
 ================================================== */
 
+let transferredResult = null;
+
+/* "Continue" after an analysis carries the findings along: the ticked requirements,
+   or all of them when nothing is ticked, so the analysis is never lost on the way. */
+document.addEventListener('click', function(event){
+  const link = event.target.closest && event.target.closest('#continueButton');
+  if(!link || !detected.length || transferredResult === currentResult) return;
+  event.preventDefault();
+  if(selectedIndexes.size === 0){
+    detected.forEach(function(_, index){ selectedIndexes.add(index); });
+  }
+  transferSelected();
+  window.location.href = link.getAttribute('href') || '/requirement.html';
+}, true);
+
 function transferSelected(){
 
   if(
@@ -3230,6 +3245,8 @@ function transferSelected(){
   );
 
 
+  transferredResult =
+    currentResult;
   $('continueButton').href =
     '/requirement.html';
 

@@ -64,9 +64,9 @@ const check = (name, fn) => { try { fn(); console.log("PASS", name); } catch (e)
   const dc = L.page("document.html");
   dc.el("generateButton").click(); await L.tick();
   const html = (dc.el("documentContent").innerHTML || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  check("Document lists all 7 requirements", () => assert.ok(html.includes("Requirements in Scope (7)")));
+  check("Document lists all 7 requirements", () => assert.ok(html.includes("Requirements in Scope (7)") || html.includes("Kapsamdaki Gereksinimler (7)")));
   check("Document details the selected requirement (FR-03), not the first", () => {
-    const i = html.indexOf("1. Requirement");
+    const i = Math.max(html.indexOf("1. Requirement"), html.indexOf("1. Gereksinim"));
     assert.ok(html.slice(i, i + 200).includes("FR-03"));
   });
 

@@ -18,6 +18,8 @@
     "Acceptance Criteria Input": "Kabul Kriterleri Girdisi",
     "Start from the User Story generated in the previous workflow step or enter a story manually.": "Önceki adımda üretilen Kullanıcı Hikâyesi ile başlayın veya hikâyeyi elle girin.",
     "User Story context loaded": "Kullanıcı Hikâyesi bağlamı yüklendi",
+    "✓ Previous workflow context loaded.": "✓ Önceki adımların bağlamı yüklendi.",
+    "Process Flow oluşturuluyor...": "Süreç akışı oluşturuluyor...",
     "The User Story and related information from the previous workflow step have been transferred.": "Önceki adımdaki Kullanıcı Hikâyesi ve ilgili bilgiler aktarıldı.",
     "User Story / Requirement": "Kullanıcı Hikâyesi / Gereksinim",
     "Language": "Dil", "Detail Level": "Detay Seviyesi", "Basic": "Temel", "Professional": "Profesyonel", "Comprehensive": "Kapsamlı",
@@ -95,6 +97,7 @@
     [/^(.+) is missing$/, function (m) { return (D[m[1]] || m[1]) + " eksik"; }],
     [/^No (.+) artifact was detected\.$/, function (m) { return (D[m[1]] || m[1]) + " çıktısı bulunamadı."; }],
     [/^(\d+) records?$/, function (m) { return m[1] + " kayıt"; }],
+    [/^Source: (.+)$/, function (m) { return "Kaynak: " + (D[m[1]] || m[1]); }],
     [/^(\d+) artifacts?$/, function (m) { return m[1] + " çıktı"; }],
     [/^Last (\d+) operations \((\d+)\/(\d+)\)$/, function (m) { return "Son " + m[1] + " işlem (" + m[2] + "/" + m[3] + ")"; }]
   ];

@@ -908,6 +908,26 @@
           done = st.completedSteps;
         }
       } catch (error) {}
+      /* A step whose result is already in this session also counts as done,
+         even when the user reached the next screen from the menu instead of "Continue". */
+      try {
+        const evidence = {
+          requirement: ["baforge-current-requirement"],
+          user_story: ["baforge-current-user-story"],
+          acceptance_criteria: ["baforge-current-acceptance-criteria"],
+          uat: ["baforge-uat-generated"],
+          test_data: ["baforge-test-data"],
+          process_flow: ["baforge-process-flow-artifact", "baforge-process-flow"],
+          traceability: ["baforge-traceability"],
+          document: ["baforge-ba-document"]
+        };
+        done = done.slice();
+        Object.keys(evidence).forEach(function (id) {
+          if (done.indexOf(id) !== -1) { return; }
+          const has = evidence[id].some(function (k) { const v = sessionStorage.getItem(k); return v && v !== "null" && v !== "{}" && v !== "[]"; });
+          if (has) { done.push(id); }
+        });
+      } catch (error) {}
 
       if (!document.getElementById("baforge-stepper-style")) {
         const st = document.createElement("style");

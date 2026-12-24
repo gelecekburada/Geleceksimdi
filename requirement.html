@@ -1617,7 +1617,7 @@
 
           <textarea
             id="ambiguities"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1636,7 +1636,7 @@
 
           <textarea
             id="missingInformation"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1655,7 +1655,7 @@
 
           <textarea
             id="assumptions"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1674,7 +1674,7 @@
 
           <textarea
             id="businessRules"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1693,7 +1693,7 @@
 
           <textarea
             id="openQuestions"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1712,7 +1712,7 @@
 
           <textarea
             id="edgeCases"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1731,7 +1731,7 @@
 
           <textarea
             id="analystNotes"
-            placeholder="One item per line..."></textarea>
+            placeholder="One item per line..." data-list-ph="1"></textarea>
 
           <div
             class="analysis-help"
@@ -1899,6 +1899,9 @@
 
           requirementDescription:
             "This requirement was prepared from the Requirement Analyzer. You can review and refine it before continuing.",
+
+          requirementDescriptionNew:
+            "Write the requirement here or pick one from the requirement set. You can refine it before continuing.",
 
           pickerTitle:
             "Requirement Set",
@@ -2138,6 +2141,9 @@
 
           requirementDescription:
             "Bu gereksinim Gereksinim Analizi ekranından hazırlandı. Devam etmeden önce içeriği gözden geçirip düzenleyebilirsiniz.",
+
+          requirementDescriptionNew:
+            "Gereksinimi buraya yazın veya gereksinim setinden birini seçin. Devam etmeden önce düzenleyebilirsiniz.",
 
           pickerTitle:
             "Gereksinim Seti",
@@ -2768,7 +2774,13 @@
         document.getElementById(
           "requirementCardDescription"
         ).textContent =
-          t("requirementDescription");
+          (function () {
+            try {
+              var cur = JSON.parse(sessionStorage.getItem("baforge-current-requirement") || "null");
+              var set = sessionStorage.getItem("baforge-requirement-set") || localStorage.getItem("baforge-requirement-set");
+              return (cur && (cur.requirement || cur.title)) || (set && set !== "[]") ? t("requirementDescription") : t("requirementDescriptionNew");
+            } catch (e) { return t("requirementDescriptionNew"); }
+          })();
 
 
         document.getElementById(
@@ -2913,6 +2925,10 @@
 
         missingInformationEl.placeholder =
           t("missingPlaceholder");
+
+        document.querySelectorAll("textarea[data-list-ph]").forEach(function (el) {
+          el.placeholder = t("ambiguitiesPlaceholder");
+        });
 
 
         document.getElementById(

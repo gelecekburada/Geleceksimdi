@@ -1031,7 +1031,14 @@ function objectText(obj){
     "requirement",
     "summary",
     "objective",
-    "processName"
+    "processName",
+    "given",
+    "when",
+    "then",
+    "criterion",
+    "scenario",
+    "expectedResult",
+    "testData"
   ];
 
   return fields
@@ -2151,12 +2158,38 @@ function renderTestData(
     first(list);
 
 
+  /*
+   * Rows can arrive as a container ({records:[...]}) or one by one (each a row),
+   * and a row's test data can be a JSON text. Turn all of that into flat rows of
+   * simple values, so the table never splits a text into single characters.
+   */
+  function parseMaybe(value){
+    if(typeof value !== "string") return value;
+    const t = value.trim();
+    if(!/^[\[{]/.test(t)) return value;
+    try{ return JSON.parse(t); }catch(e){ return value; }
+  }
+
   let records =
     item.records ||
     item.data ||
-    item.testData ||
-    [];
+    null;
 
+  records = parseMaybe(records);
+
+  if(!records){
+    // the collector handed over the rows themselves, possibly next to the container
+    // that holds them: take each container's rows, keep plain rows, drop duplicates
+    const rows = [], seenRows = new Set();
+    list.forEach(entry => {
+      const inner = entry && typeof entry === "object" ? parseMaybe(entry.records || entry.data) : null;
+      (Array.isArray(inner) ? inner : [entry]).forEach(row => {
+        const key = JSON.stringify(row);
+        if(!seenRows.has(key)){ seenRows.add(key); rows.push(row); }
+      });
+    });
+    records = rows;
+  }
 
   if(
     !Array.isArray(records)
@@ -2166,6 +2199,23 @@ function renderTestData(
       [records];
 
   }
+
+  records = records
+    .map(parseMaybe)
+    .filter(row => row !== null && row !== undefined && row !== "")
+    .map(row => {
+      if(typeof row !== "object") return { value: String(row) };
+      const flat = {};
+      Object.keys(row).forEach(key => {
+        const v = parseMaybe(row[key]);
+        if(v && typeof v === "object" && !Array.isArray(v)){
+          Object.keys(v).forEach(inner => { flat[inner] = v[inner]; });
+        }else{
+          flat[key] = v;
+        }
+      });
+      return flat;
+    });
 
 
   if(!records.length){
@@ -2189,10 +2239,8 @@ function renderTestData(
   }
 
 
-  const columns =
-    Object.keys(
-      records[0] || {}
-    );
+  const columns = [];
+  records.forEach(row => Object.keys(row).forEach(key => { if(!columns.includes(key)) columns.push(key); }));
 
 
   return `
@@ -2236,9 +2284,11 @@ function renderTestData(
 
                           <td>
                             ${escapeHtml(
-                              typeof record[column] === "object"
-                                ? JSON.stringify(record[column])
-                                : record[column]
+                              record[column] === undefined || record[column] === null
+                                ? ""
+                                : typeof record[column] === "object"
+                                  ? JSON.stringify(record[column])
+                                  : record[column]
                             )}
                           </td>
 
@@ -2518,6 +2568,60 @@ function renderTraceability(
 }
 
 
+
+/* =====================================================
+   TURKISH OUTPUT
+   The generator writes its fixed headings and notes in English;
+   when the document language is Turkish they are swapped here.
+   Only whole text pieces between tags are swapped, so artifact
+   content written by the user or the AI is left as it is.
+===================================================== */
+const DOC_TR = {
+  "Document Objective":"Dokümanın Amacı",
+  "1. Requirement":"1. Gereksinim","2. User Story":"2. Kullanıcı Hikâyesi","3. Acceptance Criteria":"3. Kabul Kriterleri",
+  "4. UAT Test Cases":"4. UAT Test Senaryoları","5. Test Data":"5. Test Verisi","6. Process Flow":"6. Süreç Akışı",
+  "7. Traceability Summary":"7. İzlenebilirlik Özeti","8. Notes":"8. Notlar",
+  "The sections below detail the requirement marked with a dot.":"Aşağıdaki bölümler, nokta ile işaretlenen gereksinimi detaylandırır.",
+  "#":"#","Requirement":"Gereksinim","Type":"Tür","Priority":"Öncelik","Detailed here":"Burada detaylandırıldı",
+  "ID":"No","Given":"Given (Koşul)","When":"When (Eylem)","Then":"Then (Sonuç)","Title":"Başlık","Steps":"Adımlar",
+  "Expected Result":"Beklenen Sonuç","Step":"Adım","Actor / System":"Aktör / Sistem","Action":"Eylem",
+  "Assumptions":"Varsayımlar","Business Rules":"İş Kuralları","Open Questions":"Açık Sorular",
+  "No Requirement artifact is currently available.":"Henüz bir gereksinim yok.",
+  "No User Story artifact is currently available.":"Henüz bir kullanıcı hikâyesi yok.",
+  "No Acceptance Criteria artifacts are currently available.":"Henüz kabul kriteri yok.",
+  "No UAT Test Cases artifacts are currently available.":"Henüz UAT test senaryosu yok.",
+  "No Test Data artifact is currently available.":"Henüz test verisi yok.",
+  "Test Data artifact detected, but no records are available for display.":"Test verisi bulundu ama gösterilecek kayıt yok.",
+  "No Process Flow artifact is currently available.":"Henüz süreç akışı yok.",
+  "Process Flow detected, but structured steps are not available.":"Süreç akışı bulundu ama adımları yapılandırılmış değil.",
+  "The current workspace contains":"Mevcut çalışma alanında",
+  "major BA artifact categories.":"ana BA çıktı türü var.",
+  "Overall workflow artifact coverage is":"Akışın genel çıktı kapsamı:",
+  "major BA artifact categories. Overall workflow artifact coverage is":"ana BA çıktı türü var. Akışın genel çıktı kapsamı:",
+  "This document was compiled from the BAForge AI workspace artifacts currently available in the browser session. Missing artifacts are intentionally identified rather than being invented.":
+    "Bu doküman, tarayıcı oturumunda bulunan BAForge AI çalışma alanı çıktılarından derlendi. Eksik çıktılar uydurulmak yerine bilerek eksik olarak belirtildi.",
+  "Available":"Mevcut","available":"mevcut","Not Available":"Mevcut değil","missing":"eksik",
+  "High":"Yüksek","high":"Yüksek","Medium":"Orta","medium":"Orta","Low":"Düşük","low":"Düşük","Critical":"Kritik","critical":"Kritik","Unknown":"Bilinmiyor",
+  "Functional":"İşlevsel","Non-Functional":"İşlevsel Olmayan","Business Rule":"İş Kuralı","Regulatory":"Mevzuat","Data":"Veri","Integration":"Entegrasyon","Process":"Süreç","Other":"Diğer",
+  "scenario":"Senaryo","title":"Başlık","expectedPurpose":"Beklenen Amaç","value":"Değer","email":"E-posta"
+};
+const DOC_TR_PATTERNS = [
+  [/^Requirements in Scope \((\d+)\)$/, "Kapsamdaki Gereksinimler ($1)"],
+  [/^(\d+) of 6$/, "$1/6"],
+  [/^Requirements:\s*(\d+)$/, "Gereksinimler: $1"], [/^User Stories:\s*(\d+)$/, "Kullanıcı Hikâyeleri: $1"],
+  [/^Acceptance Criteria:\s*(\d+)$/, "Kabul Kriterleri: $1"], [/^UAT Test Cases:\s*(\d+)$/, "UAT Test Senaryoları: $1"],
+  [/^Test Data:\s*(\d+)$/, "Test Verisi: $1"], [/^Process Flows:\s*(\d+)$/, "Süreç Akışları: $1"]
+];
+function localizeDocument(html, lang){
+  if(lang !== "tr") return html;
+  return html.replace(/>(\s*)([^<]+?)(\s*)</g, function(m, a, text, b){
+    const key = text.replace(/\s+/g, " ").trim();
+    if(DOC_TR[key] !== undefined) return ">" + a + DOC_TR[key] + b + "<";
+    for(const [re, rep] of DOC_TR_PATTERNS){ if(re.test(key)) return ">" + a + key.replace(re, rep) + b + "<"; }
+    return m;
+  });
+}
+
 /* =====================================================
    DOCUMENT GENERATION
 ===================================================== */
@@ -2538,7 +2642,7 @@ function generateDocument(){
       "documentTitle"
     ).value.trim()
     ||
-    "Business Analysis Document";
+    (((document.getElementById("language") || {}).value === "tr") ? "İş Analizi Dokümanı" : "Business Analysis Document");
 
 
   const objective =
@@ -2563,13 +2667,13 @@ function generateDocument(){
     "generatedDate"
   ).textContent =
     new Date()
-      .toLocaleDateString();
+      .toLocaleDateString(((document.getElementById("language") || {}).value === "tr") ? "tr-TR" : "en-US");
 
 
   document.getElementById(
     "generatedDetail"
   ).textContent =
-    detail;
+    (((document.getElementById("language") || {}).value === "tr") ? ({ Basic: "Temel", Professional: "Profesyonel", Comprehensive: "Kapsamlı" }[detail] || detail) : detail);
 
 
   const requirement =
@@ -2671,10 +2775,13 @@ function generateDocument(){
   `;
 
 
+  const outputLanguage =
+    (document.getElementById("language") || {}).value || "en";
+
   document.getElementById(
     "documentContent"
   ).innerHTML =
-    content;
+    localizeDocument(content, outputLanguage);
 
 
   /*
@@ -2736,7 +2843,9 @@ function generateDocument(){
 
 
   status.textContent =
-    `✓ BA Document generated from ${total} detected artifact record(s).`;
+    (((document.getElementById("language") || {}).value === "tr" || (function(){ try{ return localStorage.getItem("baforge-language") === "tr"; }catch(e){ return false; } })())
+      ? `✓ BA Dokümanı, bulunan ${total} çıktı kaydından oluşturuldu.`
+      : `✓ BA Document generated from ${total} detected artifact record(s).`);
 
 }
 
@@ -2810,7 +2919,7 @@ function saveDocument(){
       "documentTitle"
     ).value.trim()
     ||
-    "Business Analysis Document";
+    (((document.getElementById("language") || {}).value === "tr") ? "İş Analizi Dokümanı" : "Business Analysis Document");
 
 
   try{
@@ -3055,6 +3164,22 @@ document
 
 init();
 
+
+/* Document language and default title follow the screen language unless the user chose otherwise. */
+(function(){
+  const sel = document.getElementById("language"), titleInput = document.getElementById("documentTitle");
+  if(!sel || !titleInput) return;
+  const DEFAULTS = { en: "Business Analysis Document", tr: "İş Analizi Dokümanı" };
+  let ui = "en"; try{ ui = localStorage.getItem("baforge-language") === "tr" ? "tr" : "en"; }catch(e){}
+  let saved = null; try{ saved = JSON.parse(sessionStorage.getItem("baforge-ba-document") || "null"); }catch(e){}
+  if(!saved || !saved.language){ sel.value = ui; }
+  function syncTitle(){
+    const v = titleInput.value.trim();
+    if(!v || v === DEFAULTS.en || v === DEFAULTS.tr){ titleInput.value = DEFAULTS[sel.value === "tr" ? "tr" : "en"]; }
+  }
+  syncTitle();
+  sel.addEventListener("change", syncTitle);
+})();
 </script>
 
 <script src="/nav.js"></script>
